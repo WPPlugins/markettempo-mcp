@@ -105,6 +105,10 @@ class MTMCP_Drafts {
 		if ( ! current_user_can( 'edit_post', $orig->ID ) || ! current_user_can( 'publish_post', $orig->ID ) ) {
 			return new WP_Error( 'forbidden', 'You do not have permission to change the original.' );
 		}
+		$check = MTMCP_Code_Guard::check( (string) $copy->post_content, '', $orig->post_title );
+		if ( is_wp_error( $check ) ) {
+			return $check;
+		}
 		wp_save_post_revision( $orig->ID );
 		$res = wp_update_post(
 			wp_slash(

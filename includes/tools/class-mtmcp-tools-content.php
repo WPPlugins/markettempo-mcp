@@ -579,7 +579,8 @@ class MTMCP_Tools_Content {
 	 * @return array|WP_Error
 	 */
 	private static function postarr( $a, $type, $id = null ) {
-		$data = array( 'post_type' => $type );
+		$data   = array( 'post_type' => $type );
+		$stored = $id ? get_post( $id ) : null;
 		if ( $id ) {
 			$data['ID'] = $id;
 		}
@@ -596,10 +597,24 @@ class MTMCP_Tools_Content {
 				$data[ $field ] = in_array( $arg, array( 'parent', 'menu_order' ), true ) ? (int) $a[ $arg ] : $a[ $arg ];
 			}
 		}
-		// Connected apps never store scripts, styles or event handlers, whatever the user's role.
+		// Connected apps never add or change scripts, styles or event handlers, whatever the
+		// user's role. Code blocks already on the page are left exactly as they are; a save
+		// that would remove them is refused (see MTMCP_Code_Guard).
 		foreach ( array( 'post_content', 'post_excerpt' ) as $html_field ) {
 			if ( isset( $data[ $html_field ] ) ) {
-				$data[ $html_field ] = wp_kses_post( (string) $data[ $html_field ] );
+				$raw                 = (string) $data[ $html_field ];
+				$data[ $html_field ] = MTMCP_Code_Guard::filter( $raw, $stored ? (string) $stored->$html_field : '' );
+				$check               = MTMCP_Code_Guard::check( $data[ $html_field ], $raw, $stored ? $stored->post_title : '' );
+				if ( is_wp_error( $check ) ) {
+					return $check;
+				}
+			}
+		}
+		// A save that leaves the content alone still re-saves it: it must not lose code either.
+		if ( $stored && ! isset( $data['post_content'] ) ) {
+			$check = MTMCP_Code_Guard::check( (string) $stored->post_content, '', $stored->post_title );
+			if ( is_wp_error( $check ) ) {
+				return $check;
 			}
 		}
 		if ( isset( $data['post_title'] ) ) {
@@ -798,8 +813,20 @@ class MTMCP_Tools_Content {
 		if ( 'publish' === $post->post_status && ! current_user_can( 'publish_post', $post->ID ) ) {
 			return new WP_Error( 'forbidden', 'You do not have permission to change published content.' );
 		}
-		$new = str_replace( $find, $repl, $text );
-		$new = 'post_title' === $col ? wp_strip_all_tags( $new ) : wp_kses_post( $new );
+		$raw = str_replace( $find, $repl, $text );
+		if ( 'post_title' === $col ) {
+			$new   = wp_strip_all_tags( $raw );
+			$check = MTMCP_Code_Guard::check( (string) $post->post_content, '', $post->post_title );
+		} else {
+			$new   = MTMCP_Code_Guard::filter( $raw, $text );
+			$check = MTMCP_Code_Guard::check( $new, $raw, $post->post_title );
+			if ( ! is_wp_error( $check ) && 'post_excerpt' === $col ) {
+				$check = MTMCP_Code_Guard::check( (string) $post->post_content, '', $post->post_title );
+			}
+		}
+		if ( is_wp_error( $check ) ) {
+			return $check;
+		}
 		wp_save_post_revision( $post->ID );
 		$res = wp_update_post(
 			wp_slash(
@@ -841,6 +868,10 @@ class MTMCP_Tools_Content {
 			$out['object_type'] = 'post';
 			return $out;
 		}
+		$check = MTMCP_Code_Guard::check( (string) $post->post_content, '', $post->post_title );
+		if ( is_wp_error( $check ) ) {
+			return $check;
+		}
 		$copy_id = MTMCP_Drafts::create_copy( $post );
 		if ( is_wp_error( $copy_id ) ) {
 			return $copy_id;
@@ -879,6 +910,10 @@ class MTMCP_Tools_Content {
 			$out['summary']     = sprintf( 'Applied draft copy to "%s"', get_the_title( $orig ) );
 			$out['object_type'] = 'post';
 			return $out;
+		}
+		$check = MTMCP_Code_Guard::check( (string) $post->post_content, '', $post->post_title );
+		if ( is_wp_error( $check ) ) {
+			return $check;
 		}
 		$data = array(
 			'ID'          => $post->ID,
@@ -922,6 +957,10 @@ class MTMCP_Tools_Content {
 		}
 		if ( (int) get_option( 'page_on_front' ) === $post->ID || (int) get_option( 'page_for_posts' ) === $post->ID ) {
 			return new WP_Error( 'not_allowed', 'This page is the site\'s front page or posts page. Change that in update_site_settings first.' );
+		}
+		$check = MTMCP_Code_Guard::check( (string) $post->post_content, '', $post->post_title );
+		if ( is_wp_error( $check ) ) {
+			return $check;
 		}
 		$res = wp_trash_post( $post->ID );
 		if ( ! $res ) {
@@ -988,6 +1027,10 @@ class MTMCP_Tools_Content {
 		$rule = self::check_draft_rules( $post );
 		if ( is_wp_error( $rule ) ) {
 			return $rule;
+		}
+		$check = MTMCP_Code_Guard::check( (string) $rev->post_content, '', $post->post_title );
+		if ( is_wp_error( $check ) ) {
+			return $check;
 		}
 		wp_save_post_revision( $post->ID );
 		$res = wp_restore_post_revision( $rev->ID );

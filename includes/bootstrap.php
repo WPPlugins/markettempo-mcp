@@ -23,7 +23,7 @@ if ( ! function_exists( 'mtmcp_bootstrap' ) ) {
 		}
 		$dir = trailingslashit( dirname( __DIR__ ) );
 
-		define( 'MTMCP_VERSION', '0.2.8' );
+		define( 'MTMCP_VERSION', '0.2.9' );
 		define( 'MTMCP_DB_VERSION', '1' );
 		define( 'MTMCP_FILE', $main_file );
 		define( 'MTMCP_DIR', $dir );
@@ -33,6 +33,7 @@ if ( ! function_exists( 'mtmcp_bootstrap' ) ) {
 		require_once MTMCP_DIR . 'includes/class-mtmcp-settings.php';
 		require_once MTMCP_DIR . 'includes/class-mtmcp-db.php';
 		require_once MTMCP_DIR . 'includes/class-mtmcp-util.php';
+		require_once MTMCP_DIR . 'includes/class-mtmcp-code-guard.php';
 		require_once MTMCP_DIR . 'includes/class-mtmcp-oauth.php';
 		require_once MTMCP_DIR . 'includes/class-mtmcp-caps.php';
 		require_once MTMCP_DIR . 'includes/class-mtmcp-tools.php';

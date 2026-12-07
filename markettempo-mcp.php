@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       MarketTempo MCP – AI Site Editor
  * Plugin URI:        https://www.markettempo.ai/digital-products/markettempo-mcp/
- * Description:       Connect your site to AI assistants like Claude and ChatGPT over the Model Context Protocol (MCP). Ask the AI to write pages, update content, upload images, edit menus and adjust your design, with revisions, an activity log and safety modes you control.
- * Version:           0.2.8
+ * Description:       Connect your site to AI assistants like Claude and ChatGPT over the Model Context Protocol (MCP). Ask the AI to write pages, update content, upload images and reply to comments in your site's own style, with revisions, an activity log and safety modes you control.
+ * Version:           0.2.9
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            MarketTempo

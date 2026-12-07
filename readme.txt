@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, chatgpt, ai assistant
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.8
+Stable tag: 0.2.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,10 @@ On Apache, add this line to `.htaccess` above the WordPress block: `SetEnvIf Aut
 
 Yes. Content, media and comments work with any theme; reading templates and global styles needs a block theme.
 
+= Will AI edits break code I added to a page? =
+
+No. If a page has code you added in the WordPress editor, such as structured data or an embed, the AI leaves it exactly as it is. If a change would make WordPress remove it, the change is refused and nothing is saved, so you can make that change in the editor.
+
 = Can the AI change site settings, menus, templates or styles? =
 
 No. Connected apps work on content, media and comments only. They can read menus, templates and styles so new pages match your design, but every AI request is limited to Editor-level content capabilities, so they cannot change settings, design, plugins, themes or users. The plugin has no setting or filter that raises this limit.
@@ -122,6 +126,11 @@ Each site in a network has its own connector URL and connections. Network-wide t
 4. Review every change in the activity log.
 
 == Changelog ==
+
+= 0.2.9 =
+* AI edits never silently remove code that a person added to a page in the WordPress editor (for example JSON-LD structured data, an embed or a form). Code blocks already on the page are left exactly as they are, and a change that WordPress would strip them from is refused with an explanation, so the person can make it in the editor instead. This covers editing, replacing text, publishing, trashing, restoring revisions and draft copies.
+* AI apps still cannot add or change scripts, styles or embeds.
+* Plugin description now matches what connected apps can do.
 
 = 0.2.8 =
 * Connect screen and readme: current Claude steps (Customize → Connectors → Add custom connector, then Add and Connect), the Team and Enterprise Owner step, and turning the connector on from the chat's + menu. Removed a mention of a connector directory listing.
