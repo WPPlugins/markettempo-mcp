@@ -1,0 +1,20 @@
+/* MarketTempo MCP settings screen. */
+.mtmcp-by{font-size:13px;font-weight:400;color:#646970;margin-left:6px}
+.mtmcp-card{background:#fff;border:1px solid #c3c4c7;border-radius:6px;padding:18px 22px;margin:18px 0;max-width:920px}
+.mtmcp-card h2{margin-top:0}
+.mtmcp-url{display:flex;gap:8px;align-items:center}
+.mtmcp-url input{flex:1;font-family:monospace;font-size:14px;padding:6px 10px}
+.mtmcp-steps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mtmcp-steps ol{margin-left:18px}
+.mtmcp-check{display:flex;gap:8px;margin:6px 0}
+.mtmcp-ok{color:#00a32a;font-weight:700}
+.mtmcp-bad{color:#d63638;font-weight:700}
+.mtmcp-mode label{display:block;padding:10px 12px;border:1px solid #dcdcde;border-radius:6px;margin:6px 0;max-width:640px}
+.mtmcp-mode input{margin-right:8px}
+.mtmcp-mode small{display:block;color:#646970;margin-left:24px}
+@media(max-width:782px){.mtmcp-steps{grid-template-columns:1fr}}
+.mtmcp-section{margin-top:24px}
+.mtmcp-group{display:block;margin:4px 0}
+.mtmcp-revoke-all{margin-top:14px}
+.mtmcp-card-wide{max-width:none}
+.mtmcp-before{white-space:pre-wrap;max-width:560px}
